@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c1c16">
+<title>Filzabend</title>
+<style>
+  :root {
+    --felt: #143026;
+    --deep: #0c1c16;
+    --raise: #1c4032;
+    --rail: #3c2b1e;
+    --ivory: #f3ead7;
+    --dim: #c9bba3;
+    --brass: #e0b15a;
+    --ink: #14241c;
+    --blood: #c4493a;
+    --blood-deep: #8d2e24;
+    --display: Georgia, "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --yellow: #e6b325;
+    --blue: #2a5bd7;
+    --red: #d1272d;
+    --purple: #6b2fa0;
+    --orange: #e36a16;
+    --green: #1e8a42;
+    --maroon: #7c2433;
+    --black: #161616;
+    --brown: #c4894a;
+    --pink: #e56b9c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ivory);
+    background:
+      radial-gradient(900px 420px at 50% -10%, rgba(224, 177, 90, 0.14), transparent 55%),
+      var(--deep);
+  }
+  button, [role="button"] { cursor: pointer; font: inherit; color: inherit; }
+  button:disabled { cursor: default; }
+  svg { width: 1.05rem; height: 1.05rem; display: inline-block; vertical-align: -0.15em; }
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .shell {
+    min-height: 100dvh;
+    border: 8px solid var(--rail);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.05), transparent 42%),
+      var(--felt);
+  }
+  .wrap { max-width: 48rem; margin: 0 auto; padding: 1.25rem 0.85rem 2rem; }
+  h1, h2, .display { font-family: var(--display); font-weight: 600; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  h1 { margin: 0; font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 0.95; }
+  h2 { margin: 0; font-size: 1.7rem; line-height: 1; }
+  p { margin: 0; }
+  .kicker { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); }
+  .dim { color: var(--dim); }
+  .lead { margin-top: 0.75rem; max-width: 38rem; line-height: 1.45; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .brand { display: flex; align-items: center; gap: 0.75rem; }
+  .brand .ball { width: 2.75rem; height: 2.75rem; font-size: 1.15rem; }
+  .sights { display: flex; align-items: center; gap: 0.7rem; margin: 1rem 0; }
+  .sights span:first-child, .sights span:last-child { height: 1px; flex: 1; background: var(--raise); }
+  .diamond { display: block; width: 0.5rem; height: 0.5rem; transform: rotate(45deg); background: var(--brass); }
+  .diamond.pale { background: var(--dim); }
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+  .choices { display: grid; gap: 0.9rem; margin-top: 1.4rem; }
+  @media (min-width: 800px) { .choices, .teams { grid-template-columns: 1fr 1fr 1fr; } .teams { grid-template-columns: 1fr 1fr; } .split { grid-template-columns: 1fr 1fr; } }
+  .card, .choice, .player {
+    border: 1px solid var(--raise);
+    background: var(--raise);
+    border-radius: 1.4rem;
+  }
+  .choice, .player { text-align: left; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.85rem; }
+  .choice { background: #1a3b2e; }
+  .choice:active, .ballbtn:active, .btn:active, .colorbtn:active, .pot:active { transform: scale(0.98); }
+  .choice .faces { display: flex; gap: 0.45rem; }
+  .choice .faces .ball { width: 3rem; height: 3rem; font-size: 1rem; }
+  .sub { font-size: 0.92rem; line-height: 1.45; color: var(--dim); }
+  .btn, .ghost, .danger, .chip, .iconbtn, .add, .field, .tab, .x {
+    border-radius: 1rem;
+    min-height: 3rem;
+  }
+  .btn, .ghost, .danger {
+    width: 100%;
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0 1rem;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .btn { background: var(--brass); color: var(--ink); }
+  .ghost { background: transparent; border: 1px solid var(--dim); color: var(--ivory); }
+  .danger { background: var(--blood); color: var(--ivory); }
+  .btn:disabled, .ghost:disabled, .iconbtn:disabled, .colorbtn:disabled, .foulbtn:disabled { opacity: 0.4; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.45rem; margin: 1rem 0 1.3rem; }
+  .tab { border: 1px solid var(--raise); background: transparent; color: var(--dim); font-weight: 700; }
+  .tab.on { background: var(--raise); color: var(--ivory); border-color: var(--brass); }
+  .back { border: 1px solid var(--raise); background: transparent; border-radius: 999px; min-height: 2.75rem; padding: 0 0.9rem; font-weight: 700; font-size: 0.9rem; flex: none; }
+  .field {
+    width: 100%;
+    border: 1px solid #2a5644;
+    background: var(--deep);
+    color: var(--ivory);
+    padding: 0 0.8rem;
+    font-size: 1rem;
+  }
+  .field::placeholder { color: var(--dim); }
+  .field:focus { border-color: var(--brass); outline: none; }
+  label.lbl { display: grid; gap: 0.4rem; font-size: 0.9rem; color: var(--dim); }
+  .line { display: flex; gap: 0.45rem; }
+  .x, .add { border: 1px solid var(--raise); background: transparent; }
+  .x { width: 3rem; flex: none; font-size: 1.2rem; }
+  .add { border-style: dashed; border-color: var(--dim); font-weight: 700; font-size: 0.92rem; }
+  .warn { display: flex; gap: 0.7rem; border: 1px solid var(--blood); background: var(--blood-deep); border-radius: 1rem; padding: 0.9rem 1rem; font-size: 0.92rem; line-height: 1.4; }
+  .teams, .split { display: grid; gap: 0.85rem; }
+  .panel { border: 1px solid var(--raise); border-radius: 1.4rem; padding: 1rem; }
+  .panel.on { border-color: var(--brass); background: var(--raise); }
+  .panel.brass { border-color: var(--brass); }
+  .panel.pale { border-color: var(--dim); }
+  .score { font-family: var(--display); font-size: 3rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .icons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.45rem; margin-top: 0.8rem; }
+  .iconbtn { border: 1px solid var(--raise); background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; font-size: 0.75rem; font-weight: 700; min-height: 3.4rem; }
+  .iconbtn svg { width: 1rem; height: 1rem; }
+  .notice, .banner { border-radius: 1rem; padding: 0.8rem 0.95rem; font-size: 0.92rem; line-height: 1.4; }
+  .notice { background: var(--raise); }
+  .banner { border: 1px solid var(--brass); background: var(--raise); }
+  .banner.hot { border-color: var(--blood); }
+  .who { text-align: center; border: 1px solid var(--brass); background: var(--raise); border-radius: 1.4rem; padding: 1.15rem 1rem; }
+  .who h2 { font-size: clamp(1.8rem, 6vw, 2.4rem); overflow-wrap: anywhere; }
+  .grouplabel { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .balls7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
+  .balls5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem; }
+  .eightrow { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .eightrow .ballbtn { grid-column: 4; }
+  .ballbtn { border: 0; background: transparent; padding: 0; aspect-ratio: 1; border-radius: 999px; }
+  .ball {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1rem;
+    box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.18);
+  }
+  .ball > i { display: none; }
+  .ball.stripe { background: #f7f1e4; }
+  .ball.stripe > i { display: block; position: absolute; left: 0; right: 0; top: 50%; height: 46%; transform: translateY(-50%); }
+  .ball > b {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 58%;
+    height: 58%;
+    border-radius: 999px;
+    background: #f3ead7;
+    line-height: 1;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .c1 { background: var(--yellow); } .stripe.c1 > i { background: var(--yellow); }
+  .c2 { background: var(--blue); } .stripe.c2 > i { background: var(--blue); }
+  .c3 { background: var(--red); } .stripe.c3 > i { background: var(--red); }
+  .c4 { background: var(--purple); } .stripe.c4 > i { background: var(--purple); }
+  .c5 { background: var(--orange); } .stripe.c5 > i { background: var(--orange); }
+  .c6 { background: var(--green); } .stripe.c6 > i { background: var(--green); }
+  .c7 { background: var(--maroon); } .stripe.c7 > i { background: var(--maroon); }
+  .c8 { background: var(--black); } .stripe.c8 > i { background: var(--black); }
+  .eight { box-shadow: inset 0 0 0 2px var(--blood), inset 0 -6px 10px rgba(0, 0, 0, 0.18); }
+  .sn-red { background: var(--red); }
+  .sn-yellow { background: var(--yellow); }
+  .sn-green { background: var(--green); }
+  .sn-brown { background: var(--brown); }
+  .sn-blue { background: var(--blue); }
+  .sn-pink { background: var(--pink); }
+  .sn-black { background: var(--black); }
+  .ballbtn .ball, .balls7 .ball { width: 100%; height: 100%; }
+  .balls5 .ball { width: 100%; height: auto; aspect-ratio: 1; }
+  .choice > .ball { width: 3.4rem; height: 3.4rem; font-size: 1.35rem; }
+  .down { opacity: 0.38; }
+  .ring { box-shadow: 0 0 0 2px var(--brass); }
+  .queue { display: flex; gap: 0.4rem; overflow-x: auto; margin-top: 0.4rem; }
+  .pill { flex: none; background: var(--raise); border-radius: 999px; padding: 0.4rem 0.75rem; font-size: 0.9rem; }
+  .tiny { font-size: 0.75rem; color: var(--dim); }
+  .owner { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; color: var(--dim); text-align: center; }
+  .pad { padding-bottom: 5.5rem; }
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: var(--deep); border-top: 1px solid var(--rail);
+    padding: 0.7rem 0.85rem calc(0.7rem + env(safe-area-inset-bottom));
+  }
+  .dock .inner { max-width: 48rem; margin: 0 auto; }
+  .pot {
+    width: 100%;
+    border: 1px solid var(--brass);
+    background: #10281f;
+    border-radius: 1.4rem;
+    padding: 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .pot .ball { width: 5.5rem; height: 5.5rem; font-size: 2rem; }
+  .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+  .colorbtn, .foulbtn { border: 1px solid var(--raise); background: #10281f; border-radius: 1rem; min-height: 3rem; font-weight: 700; }
+  .colorbtn { min-height: 5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; }
+  .colorbtn .ball { width: 2.6rem; height: 2.6rem; font-size: 0.95rem; }
+  .fouls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+  .reds { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .dot { width: 0.9rem; height: 0.9rem; border-radius: 999px; background: var(--red); }
+  .faces { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .faces .ball { width: 2rem; height: 2rem; font-size: 0.75rem; }
+  .rank { display: flex; align-items: baseline; justify-content: space-between; gap: 0.7rem; }
+  .rank h2, .rank p { overflow-wrap: anywhere; }
+  .place { color: var(--dim); margin-right: 0.35rem; }
+  .here { color: var(--brass); font-size: 0.85rem; font-weight: 700; margin-left: 0.35rem; }
+  .rules h2 { font-size: 1.8rem; margin-bottom: 0.55rem; }
+  .rules section { display: flex; flex-direction: column; gap: 0.7rem; }
+  .rules .stack { gap: 1.4rem; }
+  .example { border: 1px solid #2a5644; background: #1a3b2e; border-radius: 1rem; padding: 0.8rem 0.95rem; color: var(--ivory); }
+  .overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(12, 22, 18, 0.82);
+    display: flex; align-items: end; justify-content: center;
+    padding: 0.8rem;
+  }
+  @media (min-width: 640px) { .overlay { align-items: center; } }
+  .sheet {
+    width: min(28rem, 100%);
+    background: var(--felt);
+    border: 1px solid var(--brass);
+    border-radius: 1.5rem;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sheet h2 { font-size: 2rem; }
+  .err { text-align: center; font-size: 0.9rem; color: var(--dim); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell"><div class="wrap" id="app"></div></div>
+<script>
+"use strict";
+const KEY = "filzabend-datei-v1";
+const CAP = 12;
+const app = document.getElementById("app");
+let focusId = null;
+let caret = null;
+let pdfError = false;
+
+const SNOOKER_ORDER = ["yellow", "green", "brown", "blue", "pink", "black"];
+const SNOOKER_POINTS = { yellow: 2, green: 3, brown: 4, blue: 5, pink: 6, black: 7 };
+const SNOOKER_NAME = { red: "die Rote", yellow: "die Gelbe", green: "die Grüne", brown: "die Braune", blue: "die Blaue", pink: "Pink", black: "die Schwarze" };
+const SHORT = { yellow: "Gelb", green: "Grün", brown: "Braun", blue: "Blau", pink: "Pink", black: "Schwarz" };
+const BALL_NAME = { 1: "Gelb", 2: "Blau", 3: "Rot", 4: "Lila", 5: "Orange", 6: "Grün", 7: "Bordeaux", 8: "Schwarz" };
+const BALL_RGB = {
+  1: [230, 179, 37], 2: [42, 91, 215], 3: [209, 39, 45], 4: [107, 47, 160],
+  5: [227, 106, 22], 6: [30, 138, 66], 7: [124, 36, 51], 8: [22, 22, 22],
+};
+
+function emptySetup() {
+  return {
+    teams: [{ name: "Team 1", players: ["", ""] }, { name: "Team 2", players: ["", ""] }],
+    solo: ["", "", ""],
+    snooker: ["", ""],
+  };
+}
+function emptyState() {
+  return { phase: "mode", mode: null, rules: false, rulesTab: "billard", dialog: null, notice: null, past: [], setup: emptySetup(), billard: null, trillard: null, snooker: null };
+}
+let S = emptyState();
+
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => {
+    if (ch === "&") return "\u0026amp;";
+    if (ch === "<") return "\u0026lt;";
+    if (ch === ">") return "\u0026gt;";
+    if (ch === '"') return "\u0026quot;";
+    return "\u0026#39;";
+  });
+}
+function named(list) { return list.map((name) => name.trim()).filter((name) => name.length > 0); }
+function sumBalls(balls) { return balls.reduce((total, ball) => total + ball, 0); }
+function groupOf(ball) { return ball === 8 ? "eight" : ball < 8 ? "volle" : "halbe"; }
+function groupLabel(group) { return group === "volle" ? "Volle" : "Halbe"; }
+function groupBalls(group) { return group === "volle" ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]; }
+function groupCleared(pocketed, group) { return groupBalls(group).every((ball) => pocketed.includes(ball)); }
+function otherTeam(team) { return team === 0 ? 1 : 0; }
+function teamsImbalanced(left, right) { return Math.abs(left - right) >= 2; }
+function pointsWord(n) { return n === 1 ? "Punkt" : "Punkte"; }
+
+function billardPlayer(state, team = state.teamTurn) {
+  const players = state.teams[team].players;
+  return players[state.cursor[team] % players.length] || "Spieler";
+}
+function advanceBillard(state) {
+  const leaving = state.teamTurn;
+  const cursor = [state.cursor[0], state.cursor[1]];
+  cursor[leaving] = (state.cursor[leaving] + 1) % state.teams[leaving].players.length;
+  return { teamTurn: otherTeam(leaving), cursor };
+}
+function freshBillard(teams) {
+  return { teams, groups: null, pocketed: [], teamTurn: 0, cursor: [0, 0], winner: null, reason: null };
+}
+function eightIsLegal(state) {
+  const group = state.groups && state.groups[state.teamTurn];
+  return group !== undefined && group !== null && groupCleared(state.pocketed, group);
+}
+function passBillard(state) {
+  const next = Object.assign({}, state, advanceBillard(state));
+  return { state: next, notice: "Nichts gelocht. " + billardPlayer(next) + " ist dran." };
+}
+function pocketBillard(state, ball) {
+  if (state.pocketed.includes(ball) || ball < 1 || ball > 15 || state.winner !== null) return { state, notice: "" };
+  const actor = billardPlayer(state);
+  const team = state.teamTurn;
+  const foe = otherTeam(team);
+  if (ball === 8) {
+    const legal = eightIsLegal(state);
+    const winner = legal ? team : foe;
+    const reason = legal
+      ? actor + " hat die 8 gelocht. " + state.teams[team].name + " gewinnt."
+      : actor + " hat die 8 zu früh gelocht. " + state.teams[foe].name + " gewinnt.";
+    return { state: Object.assign({}, state, { pocketed: state.pocketed.concat([8]), winner, reason }), notice: reason };
+  }
+  const kind = groupOf(ball);
+  const pocketed = state.pocketed.concat([ball]);
+  if (!state.groups) {
+    const groups = team === 0
+      ? [kind, kind === "volle" ? "halbe" : "volle"]
+      : [kind === "volle" ? "halbe" : "volle", kind];
+    return {
+      state: Object.assign({}, state, { pocketed, groups }),
+      notice: actor + " locht die " + ball + ". " + state.teams[team].name + " spielt " + groupLabel(kind) + ", " + state.teams[foe].name + " spielt " + groupLabel(groups[foe]) + ". " + actor + " bleibt dran.",
+    };
+  }
+  if (kind === state.groups[team]) {
+    const cleared = groupCleared(pocketed, kind);
+    return {
+      state: Object.assign({}, state, { pocketed }),
+      notice: cleared
+        ? actor + " locht die " + ball + ". Alle eigenen Kugeln sind weg — als Nächstes die 8. " + actor + " bleibt dran."
+        : actor + " locht die " + ball + " und bleibt dran.",
+    };
+  }
+  const next = Object.assign({}, state, { pocketed }, advanceBillard(state));
+  return { state: next, notice: actor + " locht die fremde " + ball + ". " + billardPlayer(next) + " ist dran." };
+}
+function upcomingBillard(state, count) {
+  let team = state.teamTurn;
+  const cursor = [state.cursor[0], state.cursor[1]];
+  const upcoming = [];
+  for (let step = 0; step < count; step += 1) {
+    const players = state.teams[team].players;
+    upcoming.push({ team, name: players[cursor[team] % players.length] || "Spieler" });
+    cursor[team] = (cursor[team] + 1) % players.length;
+    team = otherTeam(team);
+  }
+  return upcoming;
+}
+function freshTrillard(names) {
+  return { players: names.map((name) => ({ name, balls: [] })), nextBall: 1, turn: 0, reason: null };
+}
+function soloScore(player) { return sumBalls(player.balls); }
+function remainingBalls(from) {
+  const balls = [];
+  for (let ball = Math.max(1, from); ball <= 15; ball += 1) balls.push(ball);
+  return balls;
+}
+function remainingSum(from) { return remainingBalls(from).reduce((total, ball) => total + ball, 0); }
+function bestOtherScore(players, index) {
+  return players.reduce((best, player, playerIndex) => playerIndex === index ? best : Math.max(best, soloScore(player)), 0);
+}
+function isClinched(players, index, nextBall) {
+  if (index < 0 || index >= players.length) return false;
+  return soloScore(players[index]) > bestOtherScore(players, index) + remainingSum(nextBall);
+}
+function isMatchball(players, index, nextBall) {
+  if (nextBall > 15 || index < 0 || index >= players.length) return false;
+  return soloScore(players[index]) + nextBall > bestOtherScore(players, index) + remainingSum(nextBall + 1);
+}
+function leaderIndexes(players) {
+  const best = players.reduce((top, player) => Math.max(top, soloScore(player)), 0);
+  return players.flatMap((player, index) => soloScore(player) === best ? [index] : []);
+}
+function clinchedIndex(players, nextBall) {
+  const index = players.findIndex((_, playerIndex) => isClinched(players, playerIndex, nextBall));
+  return index >= 0 ? index : null;
+}
+function pocketTrillard(state) {
+  const ball = state.nextBall;
+  if (ball > 15 || state.reason) return { state, notice: "" };
+  const players = state.players.map((player, index) => index === state.turn ? Object.assign({}, player, { balls: player.balls.concat([ball]) }) : player);
+  const nextBall = ball + 1;
+  const name = (players[state.turn] && players[state.turn].name) || "Spieler";
+  const score = soloScore(players[state.turn] || { name, balls: [] });
+  if (nextBall > 15) {
+    const reason = "Alle Kugeln von 1 bis 15 sind vergeben.";
+    return { state: Object.assign({}, state, { players, nextBall, reason }), notice: name + " nimmt die " + ball + ". " + reason };
+  }
+  const notice = isClinched(players, state.turn, nextBall)
+    ? name + " nimmt die " + ball + ". Der Vorsprung ist uneinholbar."
+    : name + " nimmt die " + ball + " und hat jetzt " + score + " " + pointsWord(score) + ". " + name + " bleibt dran.";
+  return { state: Object.assign({}, state, { players, nextBall }), notice };
+}
+function passTrillard(state) {
+  if (state.players.length === 0) return { state, notice: "" };
+  const turn = (state.turn + 1) % state.players.length;
+  return { state: Object.assign({}, state, { turn }), notice: "Nichts oder eine falsche Kugel. " + ((state.players[turn] && state.players[turn].name) || "Spieler") + " ist dran." };
+}
+function upcomingTrillard(state, count) {
+  if (state.players.length === 0) return [];
+  return Array.from({ length: count }, (_, index) => (state.players[(state.turn + index) % state.players.length] || {}).name || "Spieler");
+}
+function raceSummary(players, nextBall) {
+  if (players.length === 0) return "";
+  const rest = remainingSum(nextBall);
+  const ranked = players.map((player) => ({ name: player.name, score: soloScore(player) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"));
+  const lead = ranked[0];
+  if (!lead) return "";
+  const tied = ranked.filter((player) => player.score === lead.score);
+  if (nextBall > 15) return tied.length > 1 ? "Gleichstand mit " + lead.score + " Punkten." : lead.name + " gewinnt mit " + lead.score + " Punkten.";
+  if (tied.length > 1) return "Gleichstand an der Spitze (" + lead.score + "). Noch " + rest + " Punkte auf dem Tisch.";
+  const chase = ranked[1];
+  if (!chase) return "Noch " + rest + " Punkte auf dem Tisch.";
+  const ceiling = chase.score + rest;
+  if (lead.score > ceiling) return lead.name + " ist uneinholbar mit " + lead.score + ". " + chase.name + " kommt selbst mit allen restlichen " + rest + " Punkten nur auf " + ceiling + ".";
+  return "Noch " + rest + " Punkte in den Kugeln " + nextBall + "–15. " + chase.name + " kann höchstens " + ceiling + " erreichen, " + lead.name + " hat " + lead.score + ".";
+}
+
+function snookerPoints(ball) { return ball === "red" ? 1 : SNOOKER_POINTS[ball]; }
+function snookerName(ball) { return SNOOKER_NAME[ball]; }
+function freshSnooker(players) {
+  return { players, scores: [0, 0], turn: 0, reds: 15, need: "red", visit: 0, best: [0, 0], fouls: [0, 0], decider: "no", winner: null, reason: null, events: [] };
+}
+function otherSnooker(turn) { return turn === 0 ? 1 : 0; }
+function addPoints(scores, player, points) {
+  const next = [scores[0], scores[1]];
+  next[player] += points;
+  return next;
+}
+function keepBest(best, player, visit) {
+  const next = [best[0], best[1]];
+  next[player] = Math.max(next[player], visit);
+  return next;
+}
+function logEvent(state, player, label, points) { return state.events.concat([{ player, label, points }]); }
+function snookerLeft(state) {
+  if (state.decider !== "no") return 7;
+  const colors = 27;
+  if (state.need === "red") return state.reds * 8 + colors;
+  if (state.need === "color") return 7 + state.reds * 8 + colors;
+  const index = SNOOKER_ORDER.indexOf(state.need);
+  return SNOOKER_ORDER.slice(index).reduce((sum, color) => sum + SNOOKER_POINTS[color], 0);
+}
+function snookerRace(state) {
+  if (state.reason) return null;
+  const left = snookerLeft(state);
+  const leader = state.scores[0] === state.scores[1] ? null : state.scores[0] > state.scores[1] ? 0 : 1;
+  if (leader === null) return null;
+  const trailer = otherSnooker(leader);
+  const gap = state.scores[leader] - state.scores[trailer];
+  if (gap <= left) return null;
+  return state.players[trailer] + " braucht Fouls. Selbst mit allen " + left + " Punkten auf dem Tisch fehlen noch " + (gap - left) + ".";
+}
+function minimumFoul(state) {
+  if (state.need === "blue") return 5;
+  if (state.need === "pink") return 6;
+  if (state.need === "black" || state.decider === "play") return 7;
+  return 4;
+}
+function needAfterColor(state) { return state.reds > 0 ? "red" : "yellow"; }
+function closed(state) { return state.reason !== null || state.decider === "ask"; }
+function potRed(state) {
+  if (closed(state) || state.need !== "red" || state.reds <= 0) return { state, notice: "" };
+  const visit = state.visit + 1;
+  const name = state.players[state.turn];
+  return {
+    state: Object.assign({}, state, {
+      scores: addPoints(state.scores, state.turn, 1),
+      reds: state.reds - 1,
+      need: "color",
+      visit,
+      best: keepBest(state.best, state.turn, visit),
+      events: logEvent(state, state.turn, "Rote", 1),
+    }),
+    notice: name + " locht die Rote. Break " + visit + ". Jetzt eine Farbe.",
+  };
+}
+function potSnookerColor(state, color) {
+  if (closed(state)) return { state, notice: "" };
+  const points = SNOOKER_POINTS[color];
+  const name = state.players[state.turn];
+  const called = snookerName(color);
+  if (!(state.need === "color" || (state.decider === "play" && color === "black") || state.need === color)) return { state, notice: "" };
+  if (state.need !== "color" && state.need !== color) return { state, notice: "" };
+  const visit = state.visit + points;
+  const scores = addPoints(state.scores, state.turn, points);
+  const events = logEvent(state, state.turn, color === "pink" ? "Pink" : called.replace("die ", ""), points);
+  const best = keepBest(state.best, state.turn, visit);
+  if (state.need === "color") {
+    const need = needAfterColor(state);
+    const next = need === "yellow"
+      ? name + " locht " + called + " für " + points + ". Die Roten sind durch. Jetzt die Gelbe, und " + name + " bleibt dran."
+      : name + " locht " + called + " für " + points + ". Break " + visit + ". Wieder eine Rote.";
+    return { state: Object.assign({}, state, { scores, need, visit, best, events }), notice: next };
+  }
+  if (color === "black") {
+    if (scores[0] === scores[1]) {
+      return { state: Object.assign({}, state, { scores, visit, best, events, need: "black", decider: "ask" }), notice: "Gleichstand bei " + scores[0] + ". Die Schwarze kommt nochmal auf den Tisch." };
+    }
+    const winner = scores[0] > scores[1] ? 0 : 1;
+    const reason = state.players[winner] + " gewinnt mit " + scores[winner] + " zu " + scores[otherSnooker(winner)] + ".";
+    return { state: Object.assign({}, state, { scores, visit, best, events, need: "black", winner, reason, decider: "no" }), notice: reason };
+  }
+  const next = SNOOKER_ORDER[SNOOKER_ORDER.indexOf(color) + 1];
+  if (!next) return { state, notice: "" };
+  return { state: Object.assign({}, state, { scores, visit, best, events, need: next }), notice: name + " locht " + called + " für " + points + ". Break " + visit + ". Als Nächstes " + snookerName(next) + "." };
+}
+function missSnooker(state) {
+  if (closed(state)) return { state, notice: "" };
+  const leaving = state.players[state.turn];
+  const turn = otherSnooker(state.turn);
+  const need = state.need === "color" ? needAfterColor(state) : state.need;
+  const ended = state.visit > 0 ? " Break " + state.visit + " ist zu Ende." : "";
+  return { state: Object.assign({}, state, { turn, need, visit: 0 }), notice: leaving + " locht nichts." + ended + " " + state.players[turn] + " ist dran." };
+}
+function foulSnooker(state, points) {
+  if (closed(state) || points < minimumFoul(state) || points > 7) return { state, notice: "" };
+  const fouler = state.turn;
+  const turn = otherSnooker(fouler);
+  const scores = addPoints(state.scores, turn, points);
+  const fouls = [state.fouls[0], state.fouls[1]];
+  fouls[fouler] += 1;
+  const events = logEvent(state, turn, "Foul " + points, points);
+  const need = state.need === "color" ? needAfterColor(state) : state.need;
+  if (state.decider === "play") {
+    const winner = scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1;
+    const reason = winner === null
+      ? "Foul an der neu aufgelegten Schwarzen. Gleichstand."
+      : "Foul an der Schwarzen. " + state.players[winner] + " gewinnt mit " + scores[winner] + " zu " + scores[otherSnooker(winner)] + ".";
+    return { state: Object.assign({}, state, { scores, turn, fouls, events, visit: 0, winner, reason }), notice: reason };
+  }
+  return { state: Object.assign({}, state, { scores, turn, fouls, events, need, visit: 0 }), notice: "Foul. " + state.players[turn] + " bekommt " + points + " " + pointsWord(points) + " und ist dran." };
+}
+function chooseDecider(state, turn) {
+  if (state.decider !== "ask") return { state, notice: "" };
+  return { state: Object.assign({}, state, { decider: "play", turn, need: "black", visit: 0 }), notice: state.players[turn] + " spielt die Schwarze." };
+}
+
+function snap() {
+  return { phase: S.phase, billard: S.billard, trillard: S.trillard, snooker: S.snooker, notice: S.notice };
+}
+function pushPast() { S.past = S.past.concat([snap()]).slice(-30); }
+function applyStep(step, done) {
+  pushPast();
+  if (S.mode === "billard") S.billard = step.state;
+  if (S.mode === "trillard") S.trillard = step.state;
+  if (S.mode === "snooker") S.snooker = step.state;
+  S.notice = step.notice;
+  S.dialog = null;
+  if (done) S.phase = "result";
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      phase: S.phase, mode: S.mode, setup: S.setup, billard: S.billard, trillard: S.trillard, snooker: S.snooker, past: S.past, notice: S.notice,
+    }));
+  } catch (err) { /* privates Fenster */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return;
+    const next = emptyState();
+    if (data.phase === "setup" || data.phase === "play" || data.phase === "result") next.phase = data.phase;
+    if (data.mode === "billard" || data.mode === "trillard" || data.mode === "snooker") next.mode = data.mode;
+    if (data.setup && Array.isArray(data.setup.teams) && Array.isArray(data.setup.solo)) next.setup = data.setup;
+    if (!next.setup.snooker) next.setup.snooker = ["", ""];
+    next.billard = data.billard || null;
+    next.trillard = data.trillard || null;
+    next.snooker = data.snooker || null;
+    next.past = Array.isArray(data.past) ? data.past.slice(-30) : [];
+    next.notice = typeof data.notice === "string" ? data.notice : null;
+    const playable = (next.mode === "billard" && next.billard) || (next.mode === "trillard" && next.trillard) || (next.mode === "snooker" && next.snooker) || (next.phase !== "play" && next.phase !== "result");
+    if (!playable) next.phase = "mode";
+    S = next;
+  } catch (err) { S = emptyState(); }
+}
+
+function icon(name) {
+  const paths = {
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H12"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    down: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>',
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + "</svg>";
+}
+function ballHtml(n, extra) {
+  const stripe = n > 8;
+  const color = stripe ? n - 8 : n;
+  return '<span class="ball c' + color + (stripe ? " stripe" : "") + (n === 8 ? " eight" : "") + (extra ? " " + extra : "") + '"><i></i><b>' + n + "</b></span>";
+}
+function snookerHtml(ball, extra) {
+  const pts = ball === "red" ? 1 : SNOOKER_POINTS[ball];
+  return '<span class="ball sn-' + ball + (extra ? " " + extra : "") + '"><b>' + pts + "</b></span>";
+}
+function sights() {
+  return '<div class="sights" aria-hidden="true"><span></span><i class="diamond"></i><i class="diamond pale"></i><i class="diamond"></i><span></span></div>';
+}
+function wordmark() {
+  return '<div class="brand">' + ballHtml(8) + '<div><p class="display" style="font-size:1.6rem;line-height:1">Filzabend</p><p class="tiny" style="margin-top:0.25rem">Billard, Trillard & Snooker</p></div></div>';
+}
+function backBtn(act) { return '<button type="button" class="back" data-act="' + act + '">Zurück</button>'; }
+
+function modeView() {
+  const choices = [
+    ["billard", "Billard", "Zwei Teams. Die erste gelochte Kugel legt Volle oder Halbe fest. Eigene Kugel: nochmal. Die 8 zu früh und das andere Team gewinnt.", ballHtml(8)],
+    ["trillard", "Trillard", "Jeder gegen jeden. Die Kugeln 1 bis 15 müssen der Reihe nach fallen. Wer die richtige locht, behält sie. Die höchste Summe gewinnt.", '<span class="faces">' + ballHtml(1) + ballHtml(2) + ballHtml(3) + "</span>"],
+    ["snooker", "Snooker", "Zwei Spieler, ein Frame. Rote, dann eine Farbe. Danach Gelb bis Schwarz der Reihe nach. Die höhere Punktzahl gewinnt.", '<span class="faces">' + snookerHtml("red") + snookerHtml("black") + snookerHtml("pink") + "</span>"],
+  ];
+  return wordmark() + sights() +
+    "<h1>Welches Spiel liegt auf dem Tisch?</h1>" +
+    '<p class="lead dim">Eine Datei für den ganzen Abend. Kein Internet, kein Installieren: speichern und doppelt öffnen. Namen eintragen, herumgeben, Kugeln antippen.</p>' +
+    '<div class="choices">' + choices.map((c) => '<button type="button" class="choice" data-act="choose" data-mode="' + c[0] + '">' + (c[0] === "billard" ? c[3] : c[3]) + '<span class="display" style="font-size:2.3rem;line-height:1">' + c[1] + '</span><span class="sub">' + c[2] + "</span></button>").join("") + "</div>" +
+    '<button type="button" class="ghost" style="margin-top:1rem" data-act="rules">Regeln, einfach erklärt</button>';
+}
+
+function field(id, value, placeholder, label) {
+  return '<input class="field" data-field="' + id + '" value="' + esc(value) + '" maxlength="24" placeholder="' + esc(placeholder) + '" aria-label="' + esc(label) + '" autocomplete="off" autocapitalize="words">';
+}
+function setupView() {
+  const head = '<div class="row">' + wordmark() + backBtn("back-mode") + "</div>" + sights();
+  if (S.mode === "trillard") return head + trillardSetup();
+  if (S.mode === "snooker") return head + snookerSetup();
+  return head + billardSetup();
+}
+function billardSetup() {
+  const teams = S.setup.teams;
+  const counts = [named(teams[0].players).length, named(teams[1].players).length];
+  const ready = counts[0] > 0 && counts[1] > 0;
+  const uneven = ready && teamsImbalanced(counts[0], counts[1]);
+  const leftName = teams[0].name.trim() || "Team 1";
+  const rightName = teams[1].name.trim() || "Team 2";
+  const cards = [0, 1].map((team) => {
+    const side = teams[team];
+    const rows = side.players.map((player, index) => (
+      '<div class="line"><input class="field" data-field="p' + team + "-" + index + '" value="' + esc(player) + '" maxlength="24" placeholder="Spieler ' + (index + 1) + '" aria-label="' + esc((side.name || "Team " + (team + 1)) + " Spieler " + (index + 1)) + '" autocomplete="off">' +
+      '<button type="button" class="x" data-act="rm-team" data-team="' + team + '" data-index="' + index + '" aria-label="Spieler entfernen"' + (side.players.length <= 1 ? " disabled" : "") + ">×</button></div>"
+    )).join("");
+    const add = side.players.length < CAP ? '<button type="button" class="add" data-act="add-team" data-team="' + team + '">' + icon("plus") + " Spieler hinzufügen</button>" : "";
+    return '<section class="panel ' + (team === 0 ? "brass" : "pale") + '"><label class="lbl">Teamname' + field("tn" + team, side.name, "", "Teamname") + "</label><div class=\"stack\" style=\"margin-top:0.8rem;gap:0.45rem\">" + rows + add + "</div></section>";
+  }).join("");
+  const warn = uneven ? '<div class="warn" role="alert"><span aria-hidden="true">!</span><p>' + esc(leftName) + " hat " + counts[0] + " Spieler, " + esc(rightName) + " hat " + counts[1] + " Spieler. Ein Unterschied von zwei oder mehr ist ungewöhnlich.</p></div>" : "";
+  return '<div class="stack"><div><h1>Wer spielt in welchem Team?</h1><p class="sub" style="margin-top:0.45rem">Die Teams wechseln sich ab. Innerhalb eines Teams sind die Spieler der Reihe nach dran.</p></div><div class="teams">' + cards + "</div>" + warn +
+    (ready ? "" : '<p class="sub">Jedes Team braucht mindestens einen Namen.</p>') +
+    '<button type="button" class="btn" data-act="start"' + (ready ? "" : " disabled") + ">" + (uneven ? "Trotzdem starten" : "Spiel starten") + "</button></div>";
+}
+function trillardSetup() {
+  const solo = S.setup.solo;
+  const count = named(solo).length;
+  const rows = solo.map((player, index) => (
+    '<div class="line">' + field("s" + index, player, "Spieler " + (index + 1), "Spieler " + (index + 1)) +
+    '<button type="button" class="x" data-act="rm-solo" data-index="' + index + '" aria-label="Spieler entfernen"' + (solo.length <= 2 ? " disabled" : "") + ">×</button></div>"
+  )).join("");
+  const add = solo.length < CAP ? '<button type="button" class="add" data-act="add-solo">' + icon("plus") + " Spieler hinzufügen</button>" : "";
+  return '<div class="stack"><div><h1>Wer spielt mit?</h1><p class="sub" style="margin-top:0.45rem">Keine Teams. Alle spielen gegeneinander, in der Reihenfolge, in der ihr sie eintragt.</p></div>' + rows + add +
+    (count < 2 ? '<p class="sub">Mindestens zwei Namen.</p>' : "") +
+    '<button type="button" class="btn" data-act="start"' + (count < 2 ? " disabled" : "") + ">Spiel starten</button></div>";
+}
+function snookerSetup() {
+  const names = S.setup.snooker;
+  const ready = names[0].trim() && names[1].trim();
+  const fields = [0, 1].map((index) => '<label class="lbl">' + (index === 0 ? "Beginnt" : "Danach") + field("k" + index, names[index], "Spieler " + (index + 1), index === 0 ? "Beginnt" : "Danach") + "</label>").join("");
+  return '<div class="stack"><div><h1>Wer spielt das Frame?</h1><p class="sub" style="margin-top:0.45rem">Zwei Namen. Die erste Person stößt an und sucht eine Rote.</p></div>' + fields +
+    '<button type="button" class="btn" data-act="start"' + (ready ? "" : " disabled") + ">Frame starten</button></div>";
+}
+
+function playHead(title) {
+  return '<p class="kicker">Filzabend</p><div class="row" style="margin-top:0.25rem"><h1>' + title + '</h1><button type="button" class="back" data-act="rules">Regeln</button></div>' +
+    '<div class="icons"><button type="button" class="iconbtn" data-act="undo"' + (S.past.length ? "" : " disabled") + ">" + icon("undo") + "Rückgängig</button>" +
+    '<button type="button" class="iconbtn" data-act="ask-end">' + icon("flag") + "Beenden</button>" +
+    '<button type="button" class="iconbtn" data-act="ask-reset">' + icon("refresh") + "Neu</button></div>";
+}
+function noticeHtml() {
+  return S.notice ? '<p class="notice" aria-live="polite">' + esc(S.notice) + "</p>" : "";
+}
+function queueHtml(names) {
+  if (!names.length) return "";
+  return '<div><p class="grouplabel">Danach</p><div class="queue">' + names.map((name) => '<span class="pill">' + esc(name) + "</span>").join("") + "</div></div>";
+}
+function playView() {
+  const title = S.mode === "trillard" ? "Trillard" : S.mode === "snooker" ? "Snooker" : "Billard";
+  let body = "";
+  if (S.mode === "billard" && S.billard) body = billardTable();
+  else if (S.mode === "trillard" && S.trillard) body = trillardTable();
+  else if (S.mode === "snooker" && S.snooker) body = snookerTable();
+  else body = '<p class="sub">Das Spiel ist nicht mehr da.</p><button type="button" class="btn" data-act="back-mode">Zur Auswahl</button>';
+  return playHead(title) + sights() + body + dialogHtml();
+}
+function billardTable() {
+  const game = S.billard;
+  const actor = billardPlayer(game);
+  const mine = game.groups && game.groups[game.teamTurn];
+  const later = upcomingBillard(game, 5).slice(1).map((spot) => spot.name);
+  const cards = [0, 1].map((team) => {
+    const side = game.teams[team];
+    const group = game.groups && game.groups[team];
+    const got = group ? groupBalls(group).filter((ball) => game.pocketed.includes(ball)) : [];
+    const names = side.players.map((player, index) => {
+      const current = game.teamTurn === team && game.cursor[team] % side.players.length === index;
+      return (index ? " · " : "") + '<span class="' + (current ? "here" : "") + '">' + esc(player) + "</span>";
+    }).join("");
+    return '<section class="panel ' + (game.teamTurn === team ? "on" : "") + '"><div class="row"><h2>' + esc(side.name) + '</h2><p class="tiny">' + (group ? got.length + "/7" : "offen") + "</p></div><p class=\"tiny\" style=\"margin-top:0.3rem\">" + (group ? groupLabel(group) : "Gruppe offen") + '</p><p style="margin-top:0.45rem;font-size:0.95rem">' + names + "</p>" +
+      (got.length ? '<div class="faces" style="margin-top:0.6rem">' + got.map((ball) => ballHtml(ball)).join("") + "</div>" : "") + "</section>";
+  }).join("");
+  return '<div class="stack pad"><div class="split">' + cards + "</div>" +
+    '<section class="who"><p class="kicker">Jetzt am Tisch</p><h2 style="margin-top:0.4rem">' + esc(actor) + "</h2><p class=\"tiny\" style=\"margin-top:0.3rem\">" + esc(game.teams[game.teamTurn].name) + (mine ? " · " + groupLabel(mine) : " · Gruppe noch offen") + "</p></section>" +
+    noticeHtml() +
+    (game.groups ? "" : '<p class="sub">Die erste gelochte Kugel legt fest, wer die Vollen und wer die Halben spielt.</p>') +
+    ballRow(caption("volle", game), groupBalls("volle")) +
+    '<div><p class="grouplabel" style="text-align:center">Die 8</p><div class="eightrow"><button type="button" class="ballbtn" data-act="pocket" data-ball="8"' + (game.pocketed.includes(8) ? " disabled" : "") + ' aria-label="Kugel 8 gelocht">' + ballHtml(8, game.pocketed.includes(8) ? "down" : "") + "</button></div></div>" +
+    ballRow(caption("halbe", game), groupBalls("halbe")) +
+    queueHtml(later) + "</div>" +
+    '<div class="dock"><div class="inner"><button type="button" class="ghost" data-act="pass">Nichts gelocht — nächster Spieler</button></div></div>';
+}
+function caption(group, game) {
+  if (!game.groups) return groupLabel(group);
+  const owner = game.groups[0] === group ? game.teams[0].name : game.teams[1].name;
+  return groupLabel(group) + " · " + owner;
+}
+function ballRow(label, balls) {
+  const game = S.billard;
+  return '<div><p class="grouplabel">' + esc(label) + '</p><div class="balls7">' + balls.map((ball) => {
+    const down = game.pocketed.includes(ball);
+    return '<button type="button" class="ballbtn" data-act="pocket" data-ball="' + ball + '"' + (down ? " disabled" : "") + ' aria-label="Kugel ' + ball + (down ? " liegt schon" : " gelocht") + '">' + ballHtml(ball, down ? "down" : "") + "</button>";
+  }).join("") + "</div></div>";
+}
+function trillardTable() {
+  const game = S.trillard;
+  const player = game.players[game.turn];
+  const ball = game.nextBall;
+  const matchball = player && isMatchball(game.players, game.turn, ball);
+  const decided = clinchedIndex(game.players, ball) !== null;
+  const later = upcomingTrillard(game, 6).slice(1);
+  const ranked = game.players.map((entry, index) => ({ name: entry.name, balls: entry.balls, index, score: soloScore(entry) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"));
+  const banner = decided
+    ? '<div class="banner hot"><p class="kicker" style="color:var(--ivory)">Uneinholbar</p><p style="margin-top:0.4rem">' + esc(raceSummary(game.players, ball)) + "</p></div>"
+    : matchball && player
+      ? '<div class="banner"><p class="kicker">Matchball</p><p style="margin-top:0.4rem">' + esc(player.name) + " hat einen Matchball-Zug. Fällt die " + ball + ", kann niemand mehr aufholen — auch nicht mit allen restlichen Kugeln.</p></div>"
+      : "";
+  const stand = ranked.map((entry) => {
+    const place = ranked.filter((other) => other.score > entry.score).length + 1;
+    return '<article class="panel"><div class="rank"><p><span class="place">' + place + "</span>" + esc(entry.name) + (entry.index === game.turn ? '<span class="here">am Tisch</span>' : "") + '</p><p class="score" style="font-size:2rem">' + entry.score + "</p></div>" +
+      (entry.balls.length ? '<div class="faces" style="margin-top:0.45rem">' + entry.balls.map((taken) => ballHtml(taken)).join("") + "</div>" : '<p class="tiny" style="margin-top:0.3rem">Noch keine Kugel</p>') + "</article>";
+  }).join("");
+  const strip = Array.from({ length: 15 }, (_, index) => index + 1).map((n) => {
+    const owner = game.players.find((entry) => entry.balls.includes(n));
+    const current = n === ball;
+    const ahead = n > ball;
+    return '<li style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;min-width:0">' + ballHtml(n, (ahead ? "down" : "") + (current ? " ring" : "")) + '<span class="owner">' + (owner ? esc(owner.name) : current ? "jetzt" : "") + "</span></li>";
+  }).join("");
+  return '<div class="stack">' + banner +
+    '<section class="who"><p class="kicker">Jetzt am Tisch</p><h2 style="margin-top:0.4rem">' + esc(player ? player.name : "") + '</h2><p class="tiny" style="margin-top:0.3rem">Kugel ' + ball + " · bei Treffer behalten</p></section>" +
+    noticeHtml() +
+    '<button type="button" class="pot" data-act="take">' + ballHtml(ball) + "<span style=\"font-weight:700;font-size:1.1rem\">Die " + ball + " ist gelocht</span><span class=\"tiny\">" + esc(player ? player.name : "") + " behält sie · +" + ball + " Punkte</span></button>" +
+    '<button type="button" class="ghost" data-act="pass">Nichts oder falsche Kugel</button>' +
+    queueHtml(later) +
+    '<section><h2 style="font-size:1.6rem">Punktestand</h2><div class="stack" style="margin-top:0.55rem;gap:0.45rem">' + stand + '</div><p class="sub" style="margin-top:0.7rem">' + esc(raceSummary(game.players, ball)) + "</p></section>" +
+    '<ol class="balls5" style="list-style:none;padding:0;margin:0">' + strip + "</ol></div>";
+}
+function snookerTable() {
+  const game = S.snooker;
+  const race = snookerRace(game);
+  const minFoul = minimumFoul(game);
+  const asking = game.decider === "ask";
+  const cards = [0, 1].map((index) => {
+    const active = game.turn === index && !asking;
+    return '<section class="panel ' + (active ? "on" : "") + '"><p class="tiny">' + esc(game.players[index]) + '</p><p class="score">' + game.scores[index] + '</p><p class="tiny" style="margin-top:0.45rem">Bester Break ' + game.best[index] + "</p></section>";
+  }).join("");
+  let action = "";
+  if (game.need === "red") {
+    action = '<button type="button" class="pot" data-act="red">' + snookerHtml("red") + '<span style="font-weight:700;font-size:1.1rem">Rote gelocht</span><span class="tiny">+1 · noch ' + game.reds + " Rote</span></button>";
+  } else if (game.need === "color") {
+    action = '<div><p class="sub" style="margin-bottom:0.45rem">Eine Farbe wählen. Sie kommt danach zurück auf den Tisch.</p><div class="colors">' + SNOOKER_ORDER.map((color) => '<button type="button" class="colorbtn" data-act="color" data-color="' + color + '">' + snookerHtml(color) + "<span>" + SHORT[color] + "</span></button>").join("") + "</div></div>";
+  } else {
+    action = '<button type="button" class="pot" data-act="color" data-color="' + game.need + '"' + (asking ? " disabled" : "") + ">" + snookerHtml(game.need) + '<span style="font-weight:700;font-size:1.1rem">' + esc(snookerName(game.need)) + ' gelocht</span><span class="tiny">+' + snookerPoints(game.need) + " · bleibt unten" + (game.decider === "play" ? " · Entscheidung" : "") + "</span></button>";
+  }
+  const reds = game.reds > 0
+    ? '<div class="reds">' + Array.from({ length: game.reds }, () => '<span class="dot"></span>').join("") + "</div>"
+    : '<p class="sub">Keine Rote mehr. Es zählen nur noch die Farben.</p>';
+  return '<div class="stack pad"><div class="split">' + cards + "</div>" +
+    (race ? '<div class="banner"><p class="kicker">Fouls nötig</p><p style="margin-top:0.4rem">' + esc(race) + "</p></div>" : "") +
+    '<section class="who"><p class="kicker">Jetzt am Tisch</p><h2 style="margin-top:0.4rem">' + esc(game.players[game.turn]) + '</h2><p class="tiny" style="margin-top:0.3rem">' + (game.visit > 0 ? "Break " + game.visit : "Break noch offen") + " · noch " + snookerLeft(game) + " Punkte möglich</p></section>" +
+    noticeHtml() + action +
+    '<div><p class="grouplabel">Rote noch auf dem Tisch · ' + game.reds + "</p>" + reds + "</div>" +
+    '<div><p class="grouplabel">Foul, Punkte an den Gegner</p><div class="fouls">' + [4, 5, 6, 7].map((points) => '<button type="button" class="foulbtn" data-act="foul" data-points="' + points + '"' + (asking || points < minFoul ? " disabled" : "") + ">" + points + "</button>").join("") + "</div></div></div>" +
+    '<div class="dock"><div class="inner"><button type="button" class="ghost" data-act="pass"' + (asking ? " disabled" : "") + ">Nichts gelocht — Gegner ist dran</button></div></div>";
+}
+function dialogHtml() {
+  if (S.mode === "snooker" && S.snooker && S.snooker.decider === "ask" && !S.dialog) {
+    const game = S.snooker;
+    return overlay("Gleichstand", '<p class="sub">Beide haben ' + game.scores[0] + " Punkte. Die Schwarze wird neu aufgelegt. Wer stößt sie an?</p>" +
+      '<button type="button" class="btn" data-act="decider" data-player="0">' + esc(game.players[0]) + "</button>" +
+      '<button type="button" class="btn" data-act="decider" data-player="1">' + esc(game.players[1]) + "</button>");
+  }
+  if (!S.dialog) return "";
+  if (S.dialog === "eight" && S.billard) {
+    const legal = eightIsLegal(S.billard);
+    const foe = S.billard.teamTurn === 0 ? 1 : 0;
+    const winner = legal ? S.billard.teams[S.billard.teamTurn].name : S.billard.teams[foe].name;
+    return overlay("Die 8 ist gefallen?", '<p class="sub">' + (legal ? "Alle eigenen Kugeln sind weg. Damit gewinnt " + esc(winner) + "." : "Die 8 ist zu früh. Damit gewinnt " + esc(winner) + ".") + "</p>" +
+      '<button type="button" class="danger" data-act="confirm-eight">Ja, die 8 ist gelocht</button><button type="button" class="ghost" data-act="close">Doch nicht</button>');
+  }
+  if (S.dialog === "end") {
+    if (S.mode === "billard" && S.billard) {
+      return overlay("Spiel beenden?", '<button type="button" class="btn" data-act="end-billard" data-winner="0">' + esc(S.billard.teams[0].name) + ' gewinnt</button><button type="button" class="btn" data-act="end-billard" data-winner="1">' + esc(S.billard.teams[1].name) + ' gewinnt</button><button type="button" class="ghost" data-act="end-billard" data-winner="none">Ohne Sieger beenden</button><button type="button" class="ghost" data-act="close">Weiter spielen</button>');
+    }
+    if (S.mode === "snooker") {
+      return overlay("Frame beenden?", '<p class="sub">Der aktuelle Punktestand entscheidet.</p><button type="button" class="btn" data-act="end-snooker">Nach Punktestand beenden</button><button type="button" class="ghost" data-act="close">Weiter spielen</button>');
+    }
+    return overlay("Trillard beenden?", '<p class="sub">Der aktuelle Punktestand entscheidet.</p><button type="button" class="btn" data-act="end-trillard">Nach Punktestand beenden</button><button type="button" class="ghost" data-act="close">Weiter spielen</button>');
+  }
+  return overlay("Spiel neu aufsetzen?", '<p class="sub">Der laufende Stand geht dabei verloren. Ein einzelner Fehlgriff lässt sich oben mit Rückgängig korrigieren.</p><button type="button" class="danger" data-act="rematch">Gleich nochmal, gleiche Namen</button><button type="button" class="ghost" data-act="back-mode">Zurück zur Auswahl</button><button type="button" class="ghost" data-act="close">Abbrechen</button>');
+}
+function overlay(title, inner) {
+  return '<div class="overlay" role="dialog" aria-modal="true"><div class="sheet"><h2>' + title + "</h2>" + inner + "</div></div>";
+}
+
+function resultView() {
+  let body = "";
+  if (S.mode === "billard" && S.billard) body = billardResult();
+  else if (S.mode === "trillard" && S.trillard) body = trillardResult();
+  else if (S.mode === "snooker" && S.snooker) body = snookerResult();
+  return '<div class="stack"><p class="kicker">Filzabend</p>' + body + sights() +
+    '<button type="button" class="ghost" data-act="pdf">' + icon("down") + " Statistik als PDF</button>" +
+    (pdfError ? '<p class="err">Die PDF konnte nicht erstellt werden.</p>' : "") +
+    '<button type="button" class="btn" data-act="rematch">Gleich nochmal</button>' +
+    '<button type="button" class="ghost" data-act="back-mode">Andere Spielart</button></div>';
+}
+function billardResult() {
+  const game = S.billard;
+  const winner = game.winner === null ? "Ohne Sieger" : game.teams[game.winner].name;
+  const cards = game.teams.map((team, index) => {
+    const group = game.groups && game.groups[index];
+    return '<section class="panel"><h2>' + esc(team.name) + '</h2><p class="tiny" style="margin-top:0.35rem">' + (group === "volle" ? "Volle" : group === "halbe" ? "Halbe" : "Gruppe offen") + '</p><p style="margin-top:0.45rem">' + esc(team.players.join(" · ")) + "</p></section>";
+  }).join("");
+  return '<div class="stack"><div><p class="tiny">Billard</p><h1 style="margin-top:0.4rem">' + esc(winner) + '</h1><p class="sub" style="margin-top:0.7rem">' + esc(game.reason || "") + "</p></div><div class=\"split\">" + cards + '</div><div class="faces">' + game.pocketed.map((ball) => ballHtml(ball)).join("") + "</div></div>";
+}
+function trillardResult() {
+  const game = S.trillard;
+  const leaders = leaderIndexes(game.players);
+  const names = leaders.map((index) => game.players[index] && game.players[index].name).filter(Boolean);
+  const ranked = game.players.map((player, index) => ({ name: player.name, balls: player.balls, index, score: soloScore(player) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"));
+  const best = soloScore(game.players[leaders[0]] || { balls: [] });
+  const title = names.length > 1 ? "Gleichstand" : (names[0] || "");
+  const detail = names.length > 1 ? names.join(" und ") + " teilen sich den Abend mit " + best + " Punkten." : (game.reason || "");
+  const rows = ranked.map((player) => {
+    const place = ranked.filter((other) => other.score > player.score).length + 1;
+    return '<article class="panel"><div class="rank"><h2><span class="place">' + place + "</span>" + esc(player.name) + '</h2><p class="score" style="font-size:2.2rem">' + player.score + "</p></div>" +
+      (player.balls.length ? '<div class="faces" style="margin-top:0.55rem">' + player.balls.map((ball) => ballHtml(ball)).join("") + "</div>" : '<p class="tiny" style="margin-top:0.4rem">Keine Kugel behalten</p>') + "</article>";
+  }).join("");
+  return '<div class="stack"><div><p class="tiny">Trillard</p><h1 style="margin-top:0.4rem">' + esc(title) + '</h1><p class="sub" style="margin-top:0.7rem">' + esc(detail) + "</p></div>" + rows + "</div>";
+}
+function snookerResult() {
+  const game = S.snooker;
+  const winner = game.winner === null ? "Gleichstand" : game.players[game.winner];
+  const cards = [0, 1].map((index) => '<section class="panel"><p class="tiny">' + esc(game.players[index]) + '</p><p class="score">' + game.scores[index] + '</p><p class="tiny" style="margin-top:0.4rem">Bester Break ' + game.best[index] + "</p><p class=\"tiny\">" + game.fouls[index] + " " + (game.fouls[index] === 1 ? "Foul" : "Fouls") + "</p></section>").join("");
+  return '<div class="stack"><div><p class="tiny">Snooker</p><h1 style="margin-top:0.4rem">' + esc(winner) + '</h1><p class="sub" style="margin-top:0.7rem">' + esc(game.reason || "") + "</p></div><div class=\"split\">" + cards + "</div></div>";
+}
+
+function rulesView() {
+  const tab = S.rulesTab || S.mode || "billard";
+  const tabs = [["billard", "Billard"], ["trillard", "Trillard"], ["snooker", "Snooker"]].map((item) => '<button type="button" class="tab' + (tab === item[0] ? " on" : "") + '" data-act="tab" data-tab="' + item[0] + '" role="tab" aria-selected="' + (tab === item[0]) + '">' + item[1] + "</button>").join("");
+  return '<div class="rules"><div class="row"><div><p class="kicker">Filzabend</p><h1 style="margin-top:0.4rem">So wird gespielt</h1></div>' + backBtn("close-rules") + "</div>" +
+    '<div class="tabs" role="tablist">' + tabs + "</div><div class=\"stack\">" + (tab === "billard" ? billardRules() : tab === "trillard" ? trillardRules() : snookerRules()) + "</div></div>";
+}
+function block(title, inner) { return "<section><h2>" + title + "</h2>" + inner + "</section>"; }
+function example(text) { return '<p class="example">' + text + "</p>"; }
+function billardRules() {
+  return block("Worum geht es?", "<p class=\"sub\">Zwei Teams spielen gegeneinander. Gewonnen hat, wer die schwarze 8 zum richtigen Zeitpunkt locht. Locht jemand die 8 zu früh, gewinnt das andere Team.</p><p class=\"sub\">Volle sind die Kugeln 1 bis 7, ganz farbig. Halbe sind 9 bis 15, mit Streifen. Die 8 gehört niemandem.</p>") +
+    block("Wer ist dran?", "<p class=\"sub\">Die Teams wechseln sich ab. In einem Team sind die Leute der Reihe nach dran, so wie ihr sie eingetragen habt.</p>" + example("Anna und Ben gegen Chris: Anna, Chris, Ben, Chris, Anna, Chris. Chris ist öfter dran, weil das Team nur aus einer Person besteht.") + "<p class=\"sub\">Sind die Teams um zwei oder mehr Personen unterschiedlich groß, warnt die App. Spielen könnt ihr trotzdem.</p>") +
+    block("Der Anfang", "<p class=\"sub\">Am Anfang hat noch niemand eine Farbe. Der Tisch ist offen.</p><p class=\"sub\">Wer zuerst eine Kugel von 1 bis 7 oder von 9 bis 15 locht, legt die Farben fest. Diese Farbe gehört dem eigenen Team, die andere dem Gegner. Dieselbe Person bleibt am Tisch.</p>" + example("Anna locht die 3. Ihr Team spielt ab jetzt die Vollen, das andere die Halben. Anna ist noch dran.")) +
+    block("Ein normaler Stoß", "<p class=\"sub\">Tippt im Handy nur die Kugel an, die wirklich gefallen ist.</p><p class=\"sub\">Eigene Kugel: sie ist weg, und dieselbe Person bleibt dran.</p><p class=\"sub\">Kugel vom anderen Team: sie ist auch weg, aber der Zug ist vorbei. Die andere Seite ist dran.</p><p class=\"sub\">Nichts gelocht: unten auf „Nichts gelocht“ tippen. Es gibt keinen Punkt und keinen Ballwechsel, nur den nächsten Spieler.</p>") +
+    block("Die 8", "<p class=\"sub\">Die 8 ist der letzte Stoß. Erst wenn alle 7 eigenen Kugeln weg sind, darf das Team sie lochen. Nach der letzten eigenen Kugel bleibt die Person dran und kann die 8 direkt versuchen.</p><p class=\"sub\">8 richtig gelocht: das eigene Team gewinnt. 8 zu früh, also solange noch eigene Kugeln liegen: das andere Team gewinnt. Das gilt auch, wenn die 8 die allererste Kugel ist.</p><p class=\"sub\">Die App fragt nach, bevor die 8 zählt. So beendet niemand das Spiel aus Versehen.</p>") +
+    block("Korrigieren und aufhören", "<p class=\"sub\">Rückgängig macht den letzten Eintrag rückgängig. Beenden lässt euch einen Sieger wählen, oder das Spiel ohne Sieger schließen. Neu startet dasselbe Spiel mit denselben Namen noch einmal.</p>");
+}
+function trillardRules() {
+  return block("Worum geht es?", "<p class=\"sub\">Alle spielen gegeneinander. Es gibt keine Teams. Gewonnen hat am Ende, wer die höchste Summe hat. Gleich viele Punkte sind ein Gleichstand.</p><p class=\"sub\">Die Kugeln müssen in der Reihenfolge 1, 2, 3 und so weiter bis 15 gelocht werden. Es zählt immer nur die nächste Nummer. Die Zahl auf der Kugel sind die Punkte: die 1 bringt 1, die 15 bringt 15.</p>") +
+    block("Ein Stoß", "<p class=\"sub\">Am Anfang wird die 1 gesucht. Wer sie locht, nimmt sie an sich und behält sie bis zum Schluss. Die Punkte kommen sofort dazu, und dieselbe Person bleibt dran. Danach ist die 2 dran, dann die 3, und so weiter.</p><p class=\"sub\">Nichts gelocht, oder eine andere Kugel als die gesuchte: der Stoß zählt nicht. Die falsche Kugel bleibt auf dem Tisch. Tippt auf „Nichts oder falsche Kugel“. Die nächste Person sucht dieselbe Nummer.</p>" + example("Gesucht ist die 4. Mika locht sie, bekommt 4 Punkte und bleibt dran. Jetzt ist die 5 dran. Locht Mika nichts, sucht die nächste Person weiterhin die 5.")) +
+    block("Matchball", "<p class=\"sub\">Matchball heißt: Wenn die Person, die jetzt dran ist, die nächste Kugel locht, kann niemand mehr vorbeiziehen. Auch dann nicht, wenn die beste andere Person danach jede noch liegende Kugel bekäme.</p><p class=\"sub\">Uneinholbar ist noch stärker. Die Führung ist schon jetzt zu groß, noch bevor die nächste Kugel fällt.</p>" + example("Lea hat 20, Mika hat 40. Als Nächstes kommt die 14, danach nur noch die 15. 40 plus 14 ist 54. Lea käme mit der 15 höchstens auf 35. Mika hat Matchball.")) +
+    block("Vorher aufhören", "<p class=\"sub\">Ihr müsst nicht bis zur 15 spielen. Mit Beenden gilt der aktuelle Punktestand. Kugeln, die noch nicht an der Reihe waren, bekommt niemand.</p>");
+}
+function snookerRules() {
+  return block("Worum geht es?", "<p class=\"sub\">Zwei Personen spielen ein Frame. Wer am Ende mehr Punkte hat, gewinnt. Es gibt 15 rote Kugeln und sechs Farben.</p><p class=\"sub\">Rot zählt 1. Gelb 2, Grün 3, Braun 4, Blau 5, Pink 6, Schwarz 7.</p>") +
+    block("Solange Rote liegen", "<p class=\"sub\">Zuerst eine Rote lochen. Dafür gibt es 1 Punkt, und dieselbe Person bleibt dran. Danach darf sie sich eine Farbe aussuchen. Die Farbe zählt ihre Punkte und kommt danach zurück auf den Tisch. Dann wieder eine Rote, dann wieder eine Farbe.</p><p class=\"sub\">Das geht so lange, wie Kugeln fallen. Sobald nichts fällt, ist die andere Person dran und sucht wieder eine Rote.</p>" + example("Anna locht Rot, dann Schwarz für 7, dann wieder Rot. Break 9. Sie verfehlt die nächste Farbe. Der Break ist zu Ende, Ben sucht eine Rote.")) +
+    block("Wenn die Roten weg sind", "<p class=\"sub\">Nach der letzten Roten kommt noch eine freie Farbe. Die kommt zurück. Danach müssen die Farben in fester Reihenfolge gelocht werden und bleiben unten: Gelb, Grün, Braun, Blau, Pink, Schwarz.</p><p class=\"sub\">Wer die letzte Rote und die Farbe danach locht, bleibt dran und macht mit Gelb weiter. Verfehlt jemand diese Farbe, spielt die andere Person bei Gelb weiter.</p>") +
+    block("Nichts und Foul", "<p class=\"sub\">Nichts gelocht heißt: die weiße Kugel bleibt im Spiel, es war kein Fehler. Unten antippen, die andere Person ist dran. Es gibt keine Punkte.</p><p class=\"sub\">Ein Foul ist ein Fehler, zum Beispiel die falsche Kugel getroffen oder die Weiße gelocht. Die andere Person bekommt die Punkte, und sie ist danach dran.</p><p class=\"sub\">Mindestens 4 Punkte. Blau hebt das Minimum auf 5, Pink auf 6, Schwarz auf 7. Die App sperrt Zahlen, die dafür zu klein sind. Seid ihr unsicher, nehmt die Zahl, auf die ihr euch am Tisch einigt.</p>") +
+    block("Break und Fouls nötig", "<p class=\"sub\">Ein Break sind die Punkte, die eine Person in einem Stück macht, ohne abzugeben. Die App zeigt den laufenden Break und den besten im Frame.</p><p class=\"sub\">Steht jemand weiter vorne, als mit allen noch liegenden Kugeln aufzuholen ist, braucht die andere Person Fouls. Ohne Fehler des Gegners reicht der Tisch nicht mehr.</p><p class=\"sub\">Ohne einen einzigen Fehlstoß sind höchstens 147 Punkte möglich: 15-mal Rot mit Schwarz, danach die sechs Farben.</p>") +
+    block("Die letzte Schwarze", "<p class=\"sub\">Fällt die Schwarze in der Reihenfolge, ist das Frame vorbei. Die höhere Punktzahl gewinnt.</p><p class=\"sub\">Steht es danach gleich, kommt die Schwarze nochmal auf den Tisch. Ihr wählt, wer sie anstößt. Die nächste gelochte Schwarze oder ein Foul an ihr beendet das Frame.</p>");
+}
+
+function view() {
+  if (S.rules) return rulesView();
+  if (S.phase === "setup") return setupView();
+  if (S.phase === "play") return playView();
+  if (S.phase === "result") return resultView();
+  return modeView();
+}
+function render() {
+  app.innerHTML = view();
+  if (focusId) {
+    const el = app.querySelector('[data-field="' + focusId + '"]');
+    if (el) {
+      el.focus();
+      try { el.setSelectionRange(caret, caret); } catch (err) { /* Zahlfelder gibt es nicht */ }
+    }
+  }
+  save();
+}
+
+function onField(el) {
+  const id = el.dataset.field;
+  const value = el.value;
+  if (id === "tn0" || id === "tn1") S.setup.teams[Number(id.slice(2))].name = value;
+  else if (id[0] === "p") {
+    const team = Number(id[1]);
+    const index = Number(id.slice(3));
+    S.setup.teams[team].players[index] = value;
+  } else if (id[0] === "s") S.setup.solo[Number(id.slice(1))] = value;
+  else if (id[0] === "k") S.setup.snooker[Number(id.slice(1))] = value;
+}
+function startGame() {
+  if (S.mode === "billard") {
+    const left = named(S.setup.teams[0].players);
+    const right = named(S.setup.teams[1].players);
+    if (!left.length || !right.length) return;
+    S.billard = freshBillard([
+      { name: S.setup.teams[0].name.trim() || "Team 1", players: left },
+      { name: S.setup.teams[1].name.trim() || "Team 2", players: right },
+    ]);
+    S.trillard = null;
+    S.snooker = null;
+    S.past = [];
+    S.phase = "play";
+    S.notice = left[0] + " macht den Anfang.";
+    return;
+  }
+  if (S.mode === "trillard") {
+    const players = named(S.setup.solo);
+    if (players.length < 2) return;
+    S.trillard = freshTrillard(players);
+    S.billard = null;
+    S.snooker = null;
+    S.past = [];
+    S.phase = "play";
+    S.notice = players[0] + " macht den Anfang. Zuerst die 1.";
+    return;
+  }
+  const left = S.setup.snooker[0].trim();
+  const right = S.setup.snooker[1].trim();
+  if (!left || !right) return;
+  S.snooker = freshSnooker([left, right]);
+  S.billard = null;
+  S.trillard = null;
+  S.past = [];
+  S.phase = "play";
+  S.notice = left + " macht den Anfang. Zuerst eine Rote.";
+}
+function rematch() {
+  if (S.mode === "billard" && S.billard) {
+    S.phase = "play";
+    S.billard = freshBillard(S.billard.teams);
+    S.notice = "Neues Rack. " + S.billard.teams[0].players[0] + " macht den Anfang.";
+    S.past = [];
+    S.dialog = null;
+    return;
+  }
+  if (S.mode === "trillard" && S.trillard) {
+    const names = S.trillard.players.map((player) => player.name);
+    S.phase = "play";
+    S.trillard = freshTrillard(names);
+    S.notice = "Neues Trillard. " + names[0] + " macht den Anfang. Zuerst die 1.";
+    S.past = [];
+    S.dialog = null;
+    return;
+  }
+  if (S.mode === "snooker" && S.snooker) {
+    S.phase = "play";
+    S.snooker = freshSnooker(S.snooker.players);
+    S.notice = "Neues Frame. " + S.snooker.players[0] + " macht den Anfang. Zuerst eine Rote.";
+    S.past = [];
+    S.dialog = null;
+  }
+}
+function onAct(el) {
+  const act = el.dataset.act;
+  if (act === "choose") { S.mode = el.dataset.mode; S.phase = "setup"; S.rules = false; S.dialog = null; return; }
+  if (act === "rules") { S.rules = true; S.rulesTab = S.mode || "billard"; return; }
+  if (act === "close-rules") { S.rules = false; return; }
+  if (act === "tab") { S.rulesTab = el.dataset.tab; return; }
+  if (act === "back-mode") { S.phase = "mode"; S.dialog = null; S.notice = null; S.rules = false; return; }
+  if (act === "close") { S.dialog = null; return; }
+  if (act === "add-team") {
+    const team = Number(el.dataset.team);
+    if (S.setup.teams[team].players.length < CAP) S.setup.teams[team].players.push("");
+    return;
+  }
+  if (act === "rm-team") {
+    const team = Number(el.dataset.team);
+    if (S.setup.teams[team].players.length > 1) S.setup.teams[team].players.splice(Number(el.dataset.index), 1);
+    return;
+  }
+  if (act === "add-solo") { if (S.setup.solo.length < CAP) S.setup.solo.push(""); return; }
+  if (act === "rm-solo") { if (S.setup.solo.length > 2) S.setup.solo.splice(Number(el.dataset.index), 1); return; }
+  if (act === "start") { startGame(); return; }
+  if (act === "undo") {
+    const prev = S.past[S.past.length - 1];
+    if (!prev) return;
+    S.past = S.past.slice(0, -1);
+    S.phase = prev.phase;
+    S.billard = prev.billard;
+    S.trillard = prev.trillard;
+    S.snooker = prev.snooker;
+    S.notice = prev.notice;
+    S.dialog = null;
+    return;
+  }
+  if (act === "ask-end") { S.dialog = "end"; return; }
+  if (act === "ask-reset") { S.dialog = "reset"; return; }
+  if (act === "pocket" && S.billard && S.phase === "play" && S.billard.winner === null) {
+    const ball = Number(el.dataset.ball);
+    if (S.billard.pocketed.includes(ball)) return;
+    if (ball === 8) { S.dialog = "eight"; return; }
+    const step = pocketBillard(S.billard, ball);
+    if (step.state === S.billard) return;
+    applyStep(step, step.state.winner !== null);
+    return;
+  }
+  if (act === "confirm-eight" && S.billard) {
+    const step = pocketBillard(S.billard, 8);
+    applyStep(step, true);
+    return;
+  }
+  if (act === "pass") {
+    if (S.mode === "billard" && S.billard && S.billard.winner === null) { applyStep(passBillard(S.billard), false); return; }
+    if (S.mode === "trillard" && S.trillard && !S.trillard.reason) { applyStep(passTrillard(S.trillard), false); return; }
+    if (S.mode === "snooker" && S.snooker && !S.snooker.reason) {
+      const step = missSnooker(S.snooker);
+      if (step.state === S.snooker) return;
+      applyStep(step, false);
+    }
+    return;
+  }
+  if (act === "take" && S.trillard && !S.trillard.reason) {
+    const step = pocketTrillard(S.trillard);
+    if (step.state === S.trillard) return;
+    applyStep(step, Boolean(step.state.reason));
+    return;
+  }
+  if (act === "end-billard" && S.billard) {
+    const raw = el.dataset.winner;
+    const winner = raw === "none" ? null : Number(raw);
+    const reason = winner === null ? "Spiel vorzeitig beendet, ohne Sieger." : S.billard.teams[winner].name + " gewinnt — am Tisch entschieden.";
+    pushPast();
+    S.billard = Object.assign({}, S.billard, { winner, reason });
+    S.notice = reason;
+    S.phase = "result";
+    S.dialog = null;
+    return;
+  }
+  if (act === "end-trillard" && S.trillard && !S.trillard.reason) {
+    pushPast();
+    S.trillard = Object.assign({}, S.trillard, { reason: "Vorzeitig nach dem aktuellen Punktestand beendet." });
+    S.notice = S.trillard.reason;
+    S.phase = "result";
+    S.dialog = null;
+    return;
+  }
+  if (act === "end-snooker" && S.snooker && !S.snooker.reason) {
+    const left = S.snooker.scores[0];
+    const right = S.snooker.scores[1];
+    const winner = left === right ? null : left > right ? 0 : 1;
+    const reason = winner === null ? "Frame vorzeitig beendet. Gleichstand." : S.snooker.players[winner] + " gewinnt mit " + Math.max(left, right) + " zu " + Math.min(left, right) + " — am Tisch entschieden.";
+    pushPast();
+    S.snooker = Object.assign({}, S.snooker, { winner, reason, decider: "no" });
+    S.notice = reason;
+    S.phase = "result";
+    S.dialog = null;
+    return;
+  }
+  if (act === "red" && S.snooker) {
+    const step = potRed(S.snooker);
+    if (step.state === S.snooker) return;
+    applyStep(step, false);
+    return;
+  }
+  if (act === "color" && S.snooker) {
+    const step = potSnookerColor(S.snooker, el.dataset.color);
+    if (step.state === S.snooker) return;
+    applyStep(step, Boolean(step.state.reason));
+    return;
+  }
+  if (act === "foul" && S.snooker) {
+    const step = foulSnooker(S.snooker, Number(el.dataset.points));
+    if (step.state === S.snooker) return;
+    applyStep(step, Boolean(step.state.reason));
+    return;
+  }
+  if (act === "decider" && S.snooker) {
+    const step = chooseDecider(S.snooker, Number(el.dataset.player));
+    if (step.state === S.snooker) return;
+    applyStep(step, false);
+    return;
+  }
+  if (act === "rematch") { rematch(); return; }
+  if (act === "pdf") { downloadPdf(); }
+}
+
+const PW = 595.28, PH = 841.89, MG = 40, BOT = 40;
+const INK = [20, 36, 28], MUTED = [109, 100, 88], FELT = [20, 48, 38], BRASS = [224, 177, 90], IVORY = [243, 234, 215], PAPER = [246, 241, 230], CARD = [255, 255, 255], LINE = [217, 208, 192], ROW = [243, 236, 223];
+function n(v) { return (Math.round(v * 100) / 100).toString(); }
+function pdfStr(input) {
+  const extra = { "ä": 228, "ö": 246, "ü": 252, "Ä": 196, "Ö": 214, "Ü": 220, "ß": 223, "é": 233, "–": 150, "—": 151, "„": 132, "“": 147, "”": 148, "’": 146, "…": 133 };
+  let out = "";
+  for (const ch of String(input)) {
+    let code = extra[ch] != null ? extra[ch] : ch.codePointAt(0);
+    if (code > 255) code = 63;
+    if (code === 40 || code === 41 || code === 92) out += "\\" + String.fromCharCode(code);
+    else if (code < 32 || code > 126) out += "\\" + code.toString(8).padStart(3, "0");
+    else out += String.fromCharCode(code);
+  }
+  return out;
+}
+function tw(str, size, bold) {
+  let w = 0;
+  for (const ch of String(str)) {
+    if ("ilj.,'`|".includes(ch)) w += size * 0.28;
+    else if (ch === " ") w += size * 0.28;
+    else if ("mwMW@".includes(ch)) w += size * (bold ? 0.9 : 0.82);
+    else if ("frt".includes(ch)) w += size * 0.36;
+    else w += size * (bold ? 0.56 : 0.5);
+  }
+  return w;
+}
+function wrap(text, size, max, bold) {
+  const lines = [];
+  let current = "";
+  for (const word of String(text).split(/\s+/)) {
+    if (!word) continue;
+    const candidate = current ? current + " " + word : word;
+    if (tw(candidate, size, bold) <= max) { current = candidate; continue; }
+    if (current) lines.push(current);
+    current = word;
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [""];
+}
+function fit(text, size, max, bold) {
+  let cut = String(text);
+  if (tw(cut, size, bold) <= max) return cut;
+  while (cut.length > 1 && tw(cut + "...", size, bold) > max) cut = cut.slice(0, -1);
+  return cut + "...";
+}
+function Sheet(kicker) {
+  this.kicker = kicker;
+  this.pages = [];
+  this.page = null;
+  this.ops = [];
+  this.y = PH;
+  this.spawn(false);
+}
+Sheet.prototype.cmd = function (s) { this.ops.push(s); };
+Sheet.prototype.rgb = function (c) { return (c[0] / 255).toFixed(3) + " " + (c[1] / 255).toFixed(3) + " " + (c[2] / 255).toFixed(3); };
+Sheet.prototype.spawn = function (continued) {
+  this.ops = [];
+  this.page = { ops: this.ops };
+  this.pages.push(this.page);
+  this.rect(0, 0, PW, PH, PAPER);
+  if (continued) {
+    this.rect(0, PH - 28, PW, 28, FELT);
+    this.text("Filzabend", MG, PH - 18, 10, "F2", IVORY);
+    this.text(this.kicker, MG + 70, PH - 18, 10, "F1", BRASS);
+    this.y = PH - 46;
+  }
+};
+Sheet.prototype.need = function (h) { if (this.y - h < BOT) this.spawn(true); };
+Sheet.prototype.rect = function (x, y, w, h, fill, stroke) {
+  if (fill) this.cmd(this.rgb(fill) + " rg");
+  if (stroke) this.cmd(this.rgb(stroke) + " RG");
+  this.cmd(n(x) + " " + n(y) + " " + n(w) + " " + n(h) + " re");
+  this.cmd(fill && stroke ? "B" : fill ? "f" : "S");
+};
+Sheet.prototype.text = function (str, x, y, size, font, color) {
+  this.cmd(this.rgb(color) + " rg");
+  this.cmd("BT /" + font + " " + size + " Tf " + n(x) + " " + n(y) + " Td (" + pdfStr(str) + ") Tj ET");
+};
+Sheet.prototype.header = function (title, when) {
+  this.rect(0, PH - 86, PW, 86, FELT);
+  this.rect(0, PH - 90, PW, 4, BRASS);
+  this.text("FILZABEND", MG, PH - 40, 22, "F2", IVORY);
+  this.text(title, MG, PH - 62, 12, "F1", BRASS);
+  const width = tw(when, 10, false);
+  this.text(when, PW - MG - width, PH - 58, 10, "F1", IVORY);
+  this.y = PH - 112;
+};
+Sheet.prototype.heading = function (title) {
+  this.need(26);
+  this.y -= 4;
+  this.rect(MG, this.y - 2, 16, 3, BRASS);
+  this.text(title, MG + 24, this.y - 6, 13, "F2", FELT);
+  this.y -= 16;
+};
+Sheet.prototype.paragraph = function (text, size) {
+  size = size || 10;
+  const lines = wrap(text, size, PW - MG * 2, false);
+  this.need(lines.length * (size + 4) + 4);
+  lines.forEach((line) => { this.text(line, MG, this.y - size, size, "F1", INK); this.y -= size + 4; });
+  this.y -= 4;
+};
+Sheet.prototype.stats = function (items) {
+  const gap = 8;
+  const width = (PW - MG * 2 - gap * (items.length - 1)) / items.length;
+  const height = 48;
+  this.need(height + 8);
+  items.forEach((item, index) => {
+    const x = MG + index * (width + gap);
+    this.rect(x, this.y - height, width, height, CARD, LINE);
+    this.rect(x, this.y - 4, width, 4, BRASS);
+    this.text(item.label, x + 8, this.y - 20, 8, "F1", MUTED);
+    this.text(fit(item.value, 12, width - 16, true), x + 8, this.y - 38, 12, "F2", INK);
+  });
+  this.y -= height + 12;
+};
+Sheet.prototype.result = function (label, title, detail) {
+  const lines = wrap(detail, 10, PW - MG * 2 - 28, false);
+  const height = 50 + lines.length * 14;
+  this.need(height + 8);
+  this.rect(MG, this.y - height, PW - MG * 2, height, CARD, LINE);
+  this.rect(MG, this.y - height, 4, height, BRASS);
+  this.text(label, MG + 16, this.y - 18, 8, "F2", MUTED);
+  this.text(fit(title, 16, PW - MG * 2 - 36, true), MG + 16, this.y - 38, 16, "F2", FELT);
+  lines.forEach((line, index) => this.text(line, MG + 16, this.y - 56 - index * 14, 10, "F1", INK));
+  this.y -= height + 14;
+};
+Sheet.prototype.table = function (headers, rows, widths) {
+  const rowH = 16;
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  const drawHeader = () => {
+    this.need(rowH);
+    this.rect(MG, this.y - rowH, total, rowH, FELT);
+    let x = MG;
+    headers.forEach((header, index) => { this.text(header, x + 6, this.y - 11, 8, "F2", IVORY); x += widths[index] || 0; });
+    this.y -= rowH;
+  };
+  drawHeader();
+  rows.forEach((row, rowIndex) => {
+    if (this.y - rowH < BOT) drawHeader();
+    this.need(rowH);
+    if (rowIndex % 2 === 0) this.rect(MG, this.y - rowH, total, rowH, ROW);
+    let x = MG;
+    row.forEach((cell, index) => {
+      this.text(fit(cell, 9, (widths[index] || 40) - 10, false), x + 6, this.y - 11, 9, "F1", INK);
+      x += widths[index] || 0;
+    });
+    this.y -= rowH;
+  });
+  this.y -= 8;
+};
+Sheet.prototype.circle = function (cx, cy, r) {
+  const k = 0.5522847498;
+  const c = (a, b, d, e, f, g) => n(a) + " " + n(b) + " " + n(d) + " " + n(e) + " " + n(f) + " " + n(g) + " c";
+  this.cmd(n(cx + r) + " " + n(cy) + " m");
+  this.cmd(c(cx + r, cy + k * r, cx + k * r, cy + r, cx, cy + r));
+  this.cmd(c(cx - k * r, cy + r, cx - r, cy + k * r, cx - r, cy));
+  this.cmd(c(cx - r, cy - k * r, cx - k * r, cy - r, cx, cy - r));
+  this.cmd(c(cx + k * r, cy - r, cx + r, cy - k * r, cx + r, cy));
+  this.cmd("h");
+};
+Sheet.prototype.ball = function (cx, cy, r, num, pocketed) {
+  const style = BALL_RGB[num > 8 ? num - 8 : num] || BALL_RGB[8];
+  const stripe = num > 8;
+  if (!pocketed) {
+    this.cmd(this.rgb(CARD) + " rg " + this.rgb(style) + " RG 0.8 w");
+    this.circle(cx, cy, r);
+    this.cmd("B");
+  } else if (stripe) {
+    this.cmd("q");
+    this.circle(cx, cy, r);
+    this.cmd("W n");
+    this.rect(cx - r, cy - r, r * 2, r * 2, CARD);
+    this.rect(cx - r, cy - r * 0.34, r * 2, r * 0.68, style);
+    this.cmd("Q");
+    this.cmd(this.rgb(style) + " RG 0.8 w");
+    this.circle(cx, cy, r);
+    this.cmd("S");
+  } else {
+    this.cmd(this.rgb(style) + " rg");
+    this.circle(cx, cy, r);
+    this.cmd("f");
+  }
+  this.cmd(this.rgb(CARD) + " rg");
+  this.circle(cx, cy, r * 0.58);
+  this.cmd("f");
+  const label = String(num);
+  const size = r > 9 ? 8 : 6.5;
+  this.text(label, cx - tw(label, size, true) / 2, cy - size * 0.32, size, "F2", INK);
+};
+Sheet.prototype.ballRow = function (numbers, pocketed) {
+  const radius = 11;
+  this.need(radius * 2 + 8);
+  const gap = (PW - MG * 2) / numbers.length;
+  numbers.forEach((num, index) => this.ball(MG + gap * index + gap / 2, this.y - radius, radius, num, pocketed.has(num)));
+  this.y -= radius * 2 + 6;
+};
+Sheet.prototype.finish = function () {
+  const total = this.pages.length;
+  this.pages.forEach((page, index) => {
+    const ops = page.ops;
+    const keep = this.ops;
+    this.ops = ops;
+    this.cmd("0.6 w " + this.rgb(LINE) + " RG");
+    this.cmd(n(MG) + " 28 m " + n(PW - MG) + " 28 l S");
+    this.text("Filzabend · Billard, Trillard, Snooker", MG, 14, 8, "F1", MUTED);
+    const mark = "Seite " + (index + 1) + " von " + total;
+    this.text(mark, PW - MG - tw(mark, 8, false), 14, 8, "F1", MUTED);
+    this.ops = keep;
+  });
+};
+function ballStyleLabel(num) { return BALL_NAME[num > 8 ? num - 8 : num] || "Schwarz"; }
+function ownerOf(game, ball) {
+  if (!game.groups || ball === 8) return ball === 8 ? "Spielball" : "offen";
+  const kind = ball < 8 ? "volle" : "halbe";
+  return game.teams[game.groups[0] === kind ? 0 : 1].name;
+}
+function drawBillard(sheet, game) {
+  const pocketed = new Set(game.pocketed);
+  const volle = groupBalls("volle").filter((ball) => pocketed.has(ball)).length;
+  const halbe = groupBalls("halbe").filter((ball) => pocketed.has(ball)).length;
+  sheet.result("Ergebnis", game.winner === null ? "Ohne Sieger" : game.teams[game.winner].name, game.reason || "Spiel beendet.");
+  sheet.stats([
+    { label: "Gelochte Kugeln", value: pocketed.size + " von 15" },
+    { label: "Volle", value: volle + " von 7" },
+    { label: "Halbe", value: halbe + " von 7" },
+    { label: "Acht", value: pocketed.has(8) ? "gelocht" : "im Spiel" },
+  ]);
+  sheet.heading("Teams");
+  const cardW = (PW - MG * 2 - 12) / 2;
+  const cardH = 100;
+  sheet.need(cardH + 8);
+  const top = sheet.y;
+  game.teams.forEach((team, index) => {
+    const group = game.groups && game.groups[index];
+    const owned = group ? groupBalls(group).filter((ball) => pocketed.has(ball)) : [];
+    const x = MG + index * (cardW + 12);
+    sheet.rect(x, top - cardH, cardW, cardH, CARD, LINE);
+    sheet.rect(x, top - cardH, 4, cardH, index === 0 ? BRASS : FELT);
+    sheet.text(fit(team.name, 13, cardW - 24, true), x + 14, top - 20, 13, "F2", FELT);
+    sheet.text("Gruppe: " + (group ? groupLabel(group) : "offen") + " · " + owned.length + "/7", x + 14, top - 36, 9, "F1", MUTED);
+    wrap(team.players.join(", "), 9, cardW - 28, false).slice(0, 2).forEach((line, lineIndex) => sheet.text(line, x + 14, top - 52 - lineIndex * 12, 9, "F1", INK));
+    owned.slice(0, 7).forEach((ball, ballIndex) => sheet.ball(x + 22 + ballIndex * 22, top - 82, 8, ball, true));
+  });
+  sheet.y = top - cardH - 8;
+  if (teamsImbalanced(game.teams[0].players.length, game.teams[1].players.length)) {
+    sheet.paragraph("Die Teams waren ungleich: " + game.teams[0].name + " mit " + game.teams[0].players.length + " Spielern, " + game.teams[1].name + " mit " + game.teams[1].players.length + ".");
+  }
+  sheet.heading("Alle Kugeln");
+  sheet.paragraph("Ausgefüllt: gelocht. Nur ein farbiger Rand: die Kugel liegt noch auf dem Tisch.");
+  sheet.ballRow([1, 2, 3, 4, 5, 6, 7, 8], pocketed);
+  sheet.ballRow([9, 10, 11, 12, 13, 14, 15], pocketed);
+  sheet.heading("Kugel für Kugel");
+  sheet.table(["Nr", "Art", "Farbe", "Status", "Team"], Array.from({ length: 15 }, (_, index) => {
+    const ball = index + 1;
+    return [String(ball), ball === 8 ? "Acht" : ball < 8 ? "Volle" : "Halbe", ballStyleLabel(ball), pocketed.has(ball) ? "gelocht" : "auf dem Tisch", ownerOf(game, ball)];
+  }), [36, 70, 78, 110, 221]);
+  if (game.pocketed.length) sheet.paragraph("Reihenfolge der gelochten Kugeln: " + game.pocketed.join(", ") + ".");
+}
+function drawTrillard(sheet, game) {
+  const leaders = leaderIndexes(game.players);
+  const names = leaders.map((index) => game.players[index] && game.players[index].name).filter(Boolean);
+  const best = soloScore(game.players[leaders[0]] || { balls: [] });
+  const title = names.length > 1 ? "Gleichstand" : (names[0] || "Ohne Punkte");
+  const detail = names.length > 1 ? names.join(" und ") + " teilen sich den Abend mit " + best + " Punkten. " + (game.reason || "") : (game.reason || title + " hat die höchste Summe.");
+  const awarded = game.players.reduce((sum, player) => sum + soloScore(player), 0);
+  const taken = 15 - Math.max(0, 16 - game.nextBall);
+  sheet.result("Ergebnis", title, detail.trim());
+  sheet.stats([
+    { label: "Spieler", value: String(game.players.length) },
+    { label: "Vergebene Punkte", value: String(awarded) },
+    { label: "Noch auf dem Tisch", value: String(remainingSum(game.nextBall)) },
+    { label: "Kugeln vergeben", value: taken + " von 15" },
+  ]);
+  sheet.heading("Punktestand");
+  const ranked = game.players.map((player, index) => Object.assign({}, player, { index, score: soloScore(player) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"));
+  sheet.table(["Platz", "Spieler", "Kugeln", "Punkte", "Anteil"], ranked.map((player) => {
+    const place = ranked.filter((other) => other.score > player.score).length + 1;
+    const share = awarded === 0 ? "0%" : Math.round((player.score / awarded) * 100) + "%";
+    return [String(place), player.name, player.balls.length ? player.balls.join(", ") : "-", String(player.score), share];
+  }), [48, 130, 210, 70, 57]);
+  sheet.heading("Behaltene Kugeln");
+  ranked.forEach((player) => {
+    sheet.need(28);
+    const points = player.score === 1 ? "1 Punkt" : player.score + " Punkte";
+    sheet.text(fit(player.name + " · " + points, 10, PW - MG * 2, true), MG, sheet.y - 12, 10, "F2", FELT);
+    sheet.y -= 16;
+    if (!player.balls.length) { sheet.paragraph("Keine Kugel behalten."); return; }
+    const radius = 9;
+    sheet.need(radius * 2 + 6);
+    player.balls.forEach((ball, index) => sheet.ball(MG + 12 + (index % 15) * 24, sheet.y - radius - Math.floor(index / 15) * 24, radius, ball, true));
+    sheet.y -= Math.ceil(player.balls.length / 15) * 24 + 8;
+  });
+  sheet.heading("Kugel für Kugel");
+  const owner = new Map();
+  game.players.forEach((player) => player.balls.forEach((ball) => owner.set(ball, player.name)));
+  sheet.table(["Nr", "Punkte", "Spieler", "Status"], Array.from({ length: 15 }, (_, index) => {
+    const ball = index + 1;
+    const name = owner.get(ball);
+    return [String(ball), String(ball), name || "-", name ? "behalten" : "offen"];
+  }), [50, 70, 280, 115]);
+}
+function drawSnooker(sheet, game) {
+  sheet.result("Ergebnis", game.winner === null ? "Gleichstand" : game.players[game.winner], game.reason || "Frame beendet.");
+  sheet.stats([
+    { label: game.players[0], value: String(game.scores[0]) },
+    { label: game.players[1], value: String(game.scores[1]) },
+    { label: "Bester Break", value: String(Math.max(game.best[0], game.best[1])) },
+    { label: "Noch möglich", value: String(snookerLeft(game)) },
+  ]);
+  sheet.heading("Spieler");
+  sheet.table(["Spieler", "Punkte", "Bester Break", "Fouls"], [
+    [game.players[0], String(game.scores[0]), String(game.best[0]), String(game.fouls[0])],
+    [game.players[1], String(game.scores[1]), String(game.best[1]), String(game.fouls[1])],
+  ], [180, 100, 140, 95]);
+  if (!game.events.length) { sheet.paragraph("In diesem Frame wurde noch keine Kugel eingetragen."); return; }
+  sheet.heading("Punkte im Frame");
+  let left = 0, right = 0;
+  sheet.table(["Nr", "Spieler", "Kugel", "Punkte", "Stand"], game.events.map((event, index) => {
+    if (event.player === 0) left += event.points; else right += event.points;
+    return [String(index + 1), game.players[event.player], event.label, String(event.points), left + ":" + right];
+  }), [40, 140, 120, 70, 145]);
+}
+function buildPdfBytes() {
+  const created = new Date();
+  const when = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(created);
+  const kicker = S.mode === "billard" ? "Billard-Statistik" : S.mode === "snooker" ? "Snooker-Statistik" : "Trillard-Statistik";
+  const sheet = new Sheet(kicker);
+  sheet.header(kicker, when);
+  if (S.mode === "billard") drawBillard(sheet, S.billard);
+  else if (S.mode === "snooker") drawSnooker(sheet, S.snooker);
+  else drawTrillard(sheet, S.trillard);
+  sheet.finish();
+  const objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  const kids = [];
+  let id = 5;
+  sheet.pages.forEach((page) => {
+    const stream = page.ops.join("\n");
+    const pageId = id++;
+    const streamId = id++;
+    kids.push(pageId + " 0 R");
+    objects[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents " + streamId + " 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>";
+    objects[streamId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+  });
+  objects[2] = "<< /Type /Pages /Count " + kids.length + " /Kids [" + kids.join(" ") + "] >>";
+  objects[id] = "<< /Title (Filzabend " + pdfStr(kicker) + ") /Author (Filzabend) >>";
+  const infoId = id;
+  let body = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 1; i < objects.length; i += 1) {
+    offsets[i] = body.length;
+    body += i + " 0 obj\n" + objects[i] + "\nendobj\n";
+  }
+  const start = body.length;
+  body += "xref\n0 " + objects.length + "\n";
+  body += "0000000000 65535 f \n";
+  for (let i = 1; i < objects.length; i += 1) body += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  body += "trailer << /Size " + objects.length + " /Root 1 0 R /Info " + infoId + " 0 R >>\nstartxref\n" + start + "\n%%EOF";
+  const out = new Uint8Array(body.length);
+  for (let i = 0; i < body.length; i += 1) out[i] = body.charCodeAt(i);
+  return { bytes: out, name: filename(created) };
+}
+function filename(date) {
+  const p = (v) => String(v).padStart(2, "0");
+  const stamp = date.getFullYear() + "-" + p(date.getMonth() + 1) + "-" + p(date.getDate()) + "-" + p(date.getHours()) + p(date.getMinutes());
+  let title = "Spiel";
+  if (S.mode === "billard" && S.billard) title = S.billard.winner === null ? "Ohne-Sieger" : S.billard.teams[S.billard.winner].name;
+  else if (S.mode === "snooker" && S.snooker) title = S.snooker.winner === null ? "Gleichstand" : S.snooker.players[S.snooker.winner];
+  else if (S.trillard) {
+    const leaders = leaderIndexes(S.trillard.players);
+    const names = leaders.map((index) => S.trillard.players[index] && S.trillard.players[index].name).filter(Boolean);
+    title = names.length > 1 ? "Gleichstand" : (names[0] || "Trillard");
+  }
+  const kind = S.mode === "billard" ? "Billard" : S.mode === "snooker" ? "Snooker" : "Trillard";
+  const slug = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "Spiel";
+  return "Filzabend-" + kind + "-" + slug + "-" + stamp + ".pdf";
+}
+function downloadPdf() {
+  try {
+    const file = buildPdfBytes();
+    const blob = new Blob([file.bytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    pdfError = false;
+  } catch (err) {
+    pdfError = true;
+    render();
+  }
+}
+
+app.addEventListener("input", (event) => {
+  const el = event.target.closest("[data-field]");
+  if (!el) return;
+  focusId = el.dataset.field;
+  caret = el.selectionStart;
+  onField(el);
+  render();
+});
+app.addEventListener("click", (event) => {
+  const el = event.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  focusId = null;
+  onAct(el);
+  render();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
